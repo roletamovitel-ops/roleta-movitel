@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roleta Movitel - 500 MT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;
+ background:#071b12;color:white;
+ text-align:center;
+}
+.container{
+ max-width:430px;margin:auto;
+ background:#10291d;
+ padding:24px;border-radius:20px;
+ border:1px solid #27c66b;
+}
+h1{color:#35df78}
+.prize{
+ font-size:42px;font-weight:bold;
+ color:#ffd700;margin:15px;
+}
+.wheel{
+ width:260px;height:260px;
+ border-radius:50%;
+ margin:25px auto;
+ border:9px solid #ffd700;
+ background:conic-gradient(
+ #ffcc00 0deg 45deg,
+ #e63737 45deg 90deg,
+ #159c56 90deg 135deg,
+ #2878db 135deg 180deg,
+ #ffcc00 180deg 225deg,
+ #e63737 225deg 270deg,
+ #159c56 270deg 315deg,
+ #2878db 315deg 360deg);
+ display:flex;align-items:center;
+ justify-content:center;
+ transition:transform 5s cubic-bezier(.15,.7,.15,1);
+}
+.center{
+ background:#10291d;
+ border:5px solid white;
+ width:100px;height:100px;
+ border-radius:50%;
+ display:flex;align-items:center;
+ justify-content:center;
+ font-weight:bold;color:#ffd700;
+}
+input{
+ width:100%;padding:15px;
+ border-radius:9px;border:none;
+ margin:10px 0;font-size:17px;
+}
+button{
+ width:100%;padding:15px;
+ border:0;border-radius:9px;
+ background:#20c968;color:#062313;
+ font-size:17px;font-weight:bold;
+ margin-top:10px;
+}
+button:disabled{opacity:.5}
+.info{color:#b8d9c4;font-size:13px}
+#result{color:#ffd700;font-size:22px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>ROULETA MOVITEL</h1>
+<p>Sorteio gratuito</p>
+<div class="prize">500 MT</div>
+
+<div class="wheel" id="wheel">
+ <div class="center">GIRAR</div>
+</div>
+
+<h3>Inscrição de participantes</h3>
+<p>Introduza o seu número Movitel</p>
+
+<input id="phone" type="tel"
+placeholder="86XXXXXXX ou 87XXXXXXX"
+maxlength="9">
+
+<button onclick="register()">PARTICIPAR GRATUITAMENTE</button>
+
+<p id="message"></p>
+
+<h3>Participantes inscritos</h3>
+<div id="count">0 / 1000</div>
+
+<button onclick="draw()">REALIZAR SORTEIO</button>
+
+<p id="result"></p>
+
+<p class="info">
+Versão de demonstração. Os dados ficam guardados
+apenas neste dispositivo. Ainda não é um sorteio
+público nem uma confirmação da operadora.
+</p>
+</div>
+
+<script>
+let participants = JSON.parse(
+ localStorage.getItem("movitel_participants") || "[]"
+);
+
+function update(){
+ document.getElementById("count").textContent =
+ participants.length + " / 1000";
+}
+
+function register(){
+ const phone = document.getElementById("phone").value.trim();
+ const message = document.getElementById("message");
+
+ if(!/^(86|87)[0-9]{7}$/.test(phone)){
+  message.textContent =
+   "Introduza um número de 9 dígitos iniciado por 86 ou 87.";
+  return;
+ }
+
+ if(participants.includes(phone)){
+  message.textContent = "Este número já está inscrito.";
+  return;
+ }
+
+ if(participants.length >= 1000){
+  message.textContent = "Limite de participantes atingido.";
+  return;
+ }
+
+ participants.push(phone);
+ localStorage.setItem(
+  "movitel_participants",JSON.stringify(participants)
+ );
+
+ message.textContent = "Inscrição registada neste dispositivo!";
+ document.getElementById("phone").value = "";
+ update();
+}
+
+function draw(){
+ if(participants.length === 0){
+  document.getElementById("result").textContent =
+   "Ainda não existem participantes.";
+  return;
+ }
+
+ const button = document.querySelectorAll("button")[1];
+ button.disabled = true;
+
+ const winner = participants[
+  Math.floor(Math.random()*participants.length)
+ ];
+
+ const wheel = document.getElementById("wheel");
+ wheel.style.transform =
+  "rotate("+(3600+Math.floor(Math.random()*360))+"deg)";
+
+ setTimeout(()=>{
+  document.getElementById("result").textContent =
+   "Vencedor: " + winner;
+  button.disabled = false;
+ },5100);
+}
+
+update();
+</script>
+</body>
+</html>
